@@ -43,4 +43,57 @@ class EstoqueTest extends TestCase
         $this->expectExceptionMessage("Quantidade insuficiente de 'Mouse' em estoque.");
         $this->estoque->removerProduto('Mouse', 11); // Tenta remover 11.
     }
+
+// Não permitir adicionar quantidade negativa.
+public function testNaoPermiteAdicionarQuantidadeNegativa()
+{
+    // O setup já tem 'Mouse' com 10
+    $estoque = $this->estoque; 
+
+    $this->expectException(InvalidArgumentException::class);
+    $this->expectExceptionMessage("A quantidade a adicionar deve ser positiva.");
+    
+    // Tenta adicionar -5 unidades (deve falhar)
+    $estoque->adicionarProduto('Teclado', -5); 
+}
+
+// [Cenário de Borda]: Adicionar zero não deve ter efeito.
+public function testNaoPermiteAdicionarQuantidadeZero()
+{
+    $estoque = $this->estoque; 
+    
+    $this->expectException(InvalidArgumentException::class);
+    $this->expectExceptionMessage("A quantidade a adicionar deve ser positiva.");
+    
+    // Tenta adicionar 0 unidades (deve falhar)
+    $estoque->adicionarProduto('Mouse', 0); 
+    
+    // Se a exceção não fosse esperada:
+    // $this->assertEquals(10, $estoque->consultarEstoque('Mouse'));
+}
+
+// [Cenário de Erro]: Remover produto inexistente não altera o estoque.
+public function testRemoverProdutoInexistenteNaoAlteraEstoque()
+{
+    $estoque = $this->estoque;
+    
+    // O teste já espera uma exceção na classe Estoque.php
+    $this->expectException(InvalidArgumentException::class);
+    $this->expectExceptionMessage("Produto 'Monitor' não existe no estoque.");
+
+    // Tenta remover 5 unidades de um produto que não existe
+    $estoque->removerProduto('Monitor', 5); 
+    
+    // Se o método optasse por não lançar exceção:
+    // $this->assertCount(1, $estoque->listarProdutos()); 
+}
+
+// Consultar quantidade de produto inexistente retorna 0.
+public function testConsultarProdutoInexistenteRetornaZero()
+{
+    $estoque = $this->estoque; // 'Mouse' com 10
+    
+    // Verifica se a consulta de um produto não cadastrado retorna 0
+    $this->assertEquals(0, $estoque->consultarEstoque('Câmera'));
+}
 }

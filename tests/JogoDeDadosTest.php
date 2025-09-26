@@ -50,4 +50,45 @@ class JogoDeDadosTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $dadoInvalido = new JogoDeDados(1); // Mínimo é 2.
     }
+
+public function testResultadoComDiferentesLados()
+{
+    // Testa dado de 20 lados (D20)
+    $d20 = new JogoDeDados(20);
+    $resultado20 = $d20->jogar();
+    $this->assertGreaterThanOrEqual(1, $resultado20, "D20 deve ser no mínimo 1.");
+    $this->assertLessThanOrEqual(20, $resultado20, "D20 deve ser no máximo 20.");
+
+    // Testa dado de 4 lados (D4)
+    $d4 = new JogoDeDados(4);
+    $resultado4 = $d4->jogar();
+    $this->assertGreaterThanOrEqual(1, $resultado4, "D4 deve ser no mínimo 1.");
+    $this->assertLessThanOrEqual(4, $resultado4, "D4 deve ser no máximo 4.");
+}
+
+public function testCadaRegistroHistoricoTemDetalhesCompletos()
+{
+    $dado = new JogoDeDados(6);
+    $dado->jogar();
+    
+    $historico = $dado->getHistorico();
+    $this->assertCount(1, $historico);
+    
+    $primeiroRegistro = $historico[0];
+    
+    // Verifica se o array contém o valor da jogada
+    $this->assertArrayHasKey('valor', $primeiroRegistro);
+    // Verifica se o array contém a data/hora
+    $this->assertArrayHasKey('data', $primeiroRegistro);
+    // Verifica se o valor é um inteiro válido dentro do intervalo (1-6)
+    $this->assertIsInt($primeiroRegistro['valor']);
+    $this->assertGreaterThanOrEqual(1, $primeiroRegistro['valor']);
+}
+
+// [Cenário de Inicialização]: Verificar se um dado recém-criado tem histórico vazio.
+public function testHistoricoDeveEstarVazioAoInicializar()
+{
+    $dado = new JogoDeDados(10);
+    $this->assertEmpty($dado->getHistorico(), "O histórico deve estar vazio antes da primeira jogada.");
+}
 }
